@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Websites</title>
+<meta name="description" content="All my websites in one place">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+<style>
+  :root {
+    --bg: #f6f7fb; --card: #ffffff; --text: #1b1f2a; --muted: #5f6677;
+    --border: #e3e6ee; --accent: #4f46e5; --accent-soft: #eef0ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1117; --card: #181b24; --text: #e8eaf0; --muted: #9aa1b2;
+      --border: #2a2e3a; --accent: #8b85ff; --accent-soft: #23243a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 40px 16px 64px; }
+  h1 { margin: 0 0 4px; font-size: 1.9rem; }
+  .sub { margin: 0 0 24px; color: var(--muted); }
+  #q {
+    width: 100%; padding: 12px 14px; font-size: 1rem; color: var(--text);
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    margin-bottom: 24px; outline: none;
+  }
+  #q:focus { border-color: var(--accent); }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  a.card {
+    display: flex; gap: 14px; align-items: flex-start; padding: 16px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    color: inherit; text-decoration: none; transition: transform .12s, border-color .12s;
+  }
+  a.card:hover, a.card:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
+  .icon {
+    flex: none; width: 44px; height: 44px; border-radius: 10px; display: grid;
+    place-items: center; font-size: 1.4rem; background: var(--accent-soft);
+  }
+  .name { font-weight: 600; margin: 0 0 2px; }
+  .desc { margin: 0; color: var(--muted); font-size: .9rem; }
+  .url { margin: 6px 0 0; color: var(--accent); font-size: .8rem; word-break: break-all; }
+  .empty { color: var(--muted); display: none; }
+  footer { margin-top: 40px; color: var(--muted); font-size: .85rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>My Websites</h1>
+  <p class="sub">All my websites in one place, so there's only one link to remember.</p>
+  <input id="q" type="search" placeholder="Search…" autocomplete="off">
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty">No matches.</p>
+  <footer>awe369.github.io</footer>
+</div>
+<script>
+  // To add a new site, add one line here.
+  const SITES = [
+    { repo: "anki-prompt-builder", icon: "🃏", name: "Anki Prompt Builder", desc: "Exam-ready Anki cards from any source" },
+    { repo: "revise-srs",          icon: "🔁", name: "Revise",              desc: "Spaced repetition" },
+    { repo: "voice-45",            icon: "🎙️", name: "The 45",              desc: "Voice training tracker" },
+    { repo: "upsc-desk",           icon: "📰", name: "The Daily Brief",     desc: "UPSC & UPPSC current affairs" },
+    { repo: "countdown",           icon: "⏳", name: "Momentum",            desc: "UPSC & UPPSC 2026 countdown" },
+    { repo: "AIR1",                icon: "🏆", name: "AIR1",                desc: "Classroom & SRS" },
+    { repo: "IAS-Sudhanshu",       icon: "📝", name: "Live Exam Portal",    desc: "Test program for exams" },
+    { repo: "gdrive-pdf-embed",    icon: "📄", name: "Drive PDF Embed",     desc: "Google Drive PDF embed code generator" },
+  ];
+
+  const grid = document.getElementById("grid");
+  const empty = document.getElementById("empty");
+  const q = document.getElementById("q");
+
+  for (const s of SITES) {
+    const url = `https://awe369.github.io/${s.repo}/`;
+    const a = document.createElement("a");
+    a.className = "card";
+    a.href = url;
+    a.dataset.search = `${s.name} ${s.desc} ${s.repo}`.toLowerCase();
+    a.innerHTML = `<div class="icon">${s.icon}</div><div><p class="name"></p><p class="desc"></p><p class="url"></p></div>`;
+    a.querySelector(".name").textContent = s.name;
+    a.querySelector(".desc").textContent = s.desc;
+    a.querySelector(".url").textContent = url.replace("https://", "");
+    grid.appendChild(a);
+  }
+
+  q.addEventListener("input", () => {
+    const term = q.value.trim().toLowerCase();
+    let shown = 0;
+    for (const card of grid.children) {
+      const match = card.dataset.search.includes(term);
+      card.style.display = match ? "" : "none";
+      if (match) shown++;
+    }
+    empty.style.display = shown ? "none" : "block";
+  });
+</script>
+</body>
+</html>
