@@ -9,12 +9,12 @@
 <style>
   :root {
     --bg: #f6f7fb; --card: #ffffff; --text: #1b1f2a; --muted: #5f6677;
-    --border: #e3e6ee; --accent: #4f46e5; --accent-soft: #eef0ff;
+    --border: #e3e6ee; --accent: #4f46e5; --accent-ink: #ffffff; --accent-soft: #eef0ff; --danger: #d14343;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #0f1117; --card: #181b24; --text: #e8eaf0; --muted: #9aa1b2;
-      --border: #2a2e3a; --accent: #8b85ff; --accent-soft: #23243a;
+      --border: #2a2e3a; --accent: #8b85ff; --accent-ink: #0f1117; --accent-soft: #23243a; --danger: #f07070;
     }
   }
   * { box-sizing: border-box; }
@@ -22,9 +22,22 @@
     margin: 0; background: var(--bg); color: var(--text);
     font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
+  button, input { font: inherit; color: inherit; }
   .wrap { max-width: 960px; margin: 0 auto; padding: 40px 16px 64px; }
+  .head { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .head .titles { flex: 1; min-width: 220px; }
+  .head .btns { display: flex; gap: 8px; }
   h1 { margin: 0 0 4px; font-size: 1.9rem; }
   .sub { margin: 0 0 24px; color: var(--muted); }
+  .btn {
+    padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card);
+    cursor: pointer; font-weight: 600; font-size: .92rem; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .btn.danger { color: var(--danger); }
+  .btn:disabled { opacity: .6; cursor: default; }
   #q {
     width: 100%; padding: 12px 14px; font-size: 1rem; color: var(--text);
     background: var(--card); border: 1px solid var(--border); border-radius: 10px;
@@ -33,62 +46,210 @@
   #q:focus { border-color: var(--accent); }
   .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
   a.card {
-    display: flex; gap: 14px; align-items: flex-start; padding: 16px;
+    display: flex; gap: 14px; align-items: flex-start; padding: 16px; position: relative;
     background: var(--card); border: 1px solid var(--border); border-radius: 12px;
     color: inherit; text-decoration: none; transition: transform .12s, border-color .12s;
   }
   a.card:hover, a.card:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
+  .editing a.card { border-style: dashed; }
   .icon {
     flex: none; width: 44px; height: 44px; border-radius: 10px; display: grid;
     place-items: center; font-size: 1.4rem; background: var(--accent-soft);
   }
+  .card > div:last-of-type { min-width: 0; }
   .name { font-weight: 600; margin: 0 0 2px; }
   .desc { margin: 0; color: var(--muted); font-size: .9rem; }
   .url { margin: 6px 0 0; color: var(--accent); font-size: .8rem; word-break: break-all; }
+  .badge { font-size: .7rem; font-weight: 600; color: var(--muted); border: 1px solid var(--border); border-radius: 99px; padding: 1px 7px; margin-left: 6px; vertical-align: 2px; }
+  .del {
+    display: none; position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--card); color: var(--danger); cursor: pointer; font-size: .95rem; line-height: 1;
+  }
+  .editing .del { display: block; }
+  .hint { display: none; color: var(--muted); font-size: .88rem; margin: -12px 0 16px; }
+  .editing .hint { display: block; }
   .empty { color: var(--muted); display: none; }
   footer { margin-top: 40px; color: var(--muted); font-size: .85rem; text-align: center; }
+
+  dialog {
+    border: none; border-radius: 16px; padding: 0; background: var(--card); color: var(--text);
+    width: min(480px, calc(100vw - 24px)); box-shadow: 0 20px 60px rgba(0,0,0,.3);
+  }
+  dialog::backdrop { background: rgba(10,12,20,.5); }
+  dialog form { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  dialog h2 { margin: 0; font-size: 1.15rem; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: .84rem; font-weight: 600; color: var(--muted); }
+  label input {
+    padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg);
+    font-size: .98rem; font-weight: 400; outline: none; width: 100%;
+  }
+  label input:focus { border-color: var(--accent); }
+  label small { font-weight: 400; }
+  .row { display: grid; grid-template-columns: 90px 1fr; gap: 10px; }
+  .sync { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: .88rem; color: var(--muted); }
+  .sync summary { cursor: pointer; font-weight: 600; color: var(--text); }
+  .sync ol { margin: 8px 0; padding-left: 20px; }
+  .sync a { color: var(--accent); }
+  .sync .ok { color: var(--text); }
+  .linkbtn { background: none; border: none; color: var(--accent); cursor: pointer; padding: 0; font-size: inherit; }
+  .err { color: var(--danger); font-size: .88rem; }
+  .err:empty { display: none; }
+  .acts { display: flex; gap: 8px; justify-content: flex-end; }
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: .9rem;
+    transition: .2s; max-width: calc(100vw - 32px); text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>My Websites</h1>
-  <p class="sub">All my websites in one place, so there's only one link to remember.</p>
+<div class="wrap" id="wrap">
+  <div class="head">
+    <div class="titles">
+      <h1>My Websites</h1>
+      <p class="sub">All my websites in one place, so there's only one link to remember.</p>
+    </div>
+    <div class="btns">
+      <button class="btn" id="editBtn">Edit</button>
+      <button class="btn primary" id="addBtn">+ Add website</button>
+    </div>
+  </div>
   <input id="q" type="search" placeholder="Search…" autocomplete="off">
+  <p class="hint">Tap a card to change it, or ✕ to remove it. Tap “Done” when finished.</p>
   <div class="grid" id="grid"></div>
   <p class="empty" id="empty">No matches.</p>
   <footer>awe369.github.io</footer>
 </div>
+
+<dialog id="dlg">
+  <form id="form">
+    <h2 id="dlgTitle">Add a website</h2>
+    <label>Link
+      <input id="fUrl" inputmode="url" autocomplete="off" placeholder="https://… or just a repo name, e.g. study-desk" required>
+    </label>
+    <div class="row">
+      <label>Icon <input id="fIcon" maxlength="4" placeholder="🌐"></label>
+      <label>Name <input id="fName" placeholder="Optional — taken from the link"></label>
+    </div>
+    <label>Description <input id="fDesc" placeholder="Optional"></label>
+    <div class="sync" id="sync"></div>
+    <div class="err" id="fErr"></div>
+    <div class="acts">
+      <button type="button" class="btn" id="fCancel">Cancel</button>
+      <button type="submit" class="btn primary" id="fSave">Add</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast"></div>
+
 <script>
-  // To add a new site, add one line here.
-  const SITES = [
-    { repo: "anki-prompt-builder", icon: "🃏", name: "Anki Prompt Builder", desc: "Exam-ready Anki cards from any source" },
-    { repo: "revise-srs",          icon: "🔁", name: "Revise",              desc: "Spaced repetition" },
-    { repo: "voice-45",            icon: "🎙️", name: "The 45",              desc: "Voice training tracker" },
-    { repo: "upsc-desk",           icon: "📰", name: "The Daily Brief",     desc: "UPSC & UPPSC current affairs" },
-    { repo: "countdown",           icon: "⏳", name: "Momentum",            desc: "UPSC & UPPSC 2026 countdown" },
-    { repo: "AIR1",                icon: "🏆", name: "AIR1",                desc: "Classroom & SRS" },
-    { repo: "IAS-Sudhanshu",       icon: "📝", name: "Live Exam Portal",    desc: "Test program for exams" },
-    { repo: "gdrive-pdf-embed",    icon: "📄", name: "Drive PDF Embed",     desc: "Google Drive PDF embed code generator" },
+  // The list lives in sites.json. Sites added from this page are saved there through the GitHub API
+  // (once a token is connected), or only in this browser until then.
+  const OWNER = location.hostname.endsWith(".github.io") ? location.hostname.split(".")[0] : "awe369";
+  const REPO = `${OWNER}.github.io`;
+  const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/sites.json`;
+
+  const ls = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+    del(k) { try { localStorage.removeItem(k); } catch {} },
+  };
+  let shared = ls.get("hub.cache", []);
+  let local = ls.get("hub.local", []);    // added on this device, not yet on GitHub
+  let hidden = ls.get("hub.hidden", []);  // removed on this device, not yet on GitHub
+  let token = ls.get("hub.token", null);
+  let editMode = false, editing = null;
+
+  const $ = id => document.getElementById(id);
+  const grid = $("grid"), empty = $("empty"), q = $("q"), dlg = $("dlg");
+
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => t.classList.remove("show"), 3000);
+  }
+  const saveLocal = () => { ls.set("hub.local", local); ls.set("hub.hidden", hidden); };
+  const allSites = () => [
+    ...shared.filter(s => !hidden.includes(s.url)),
+    ...local.map(s => ({ ...s, local: true })),
   ];
 
-  const grid = document.getElementById("grid");
-  const empty = document.getElementById("empty");
-  const q = document.getElementById("q");
+  /* ---------- GitHub ---------- */
+  const b64enc = s => btoa(Array.from(new TextEncoder().encode(s), b => String.fromCharCode(b)).join(""));
+  const b64dec = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, "")), c => c.charCodeAt(0)));
 
-  for (const s of SITES) {
-    const url = `https://awe369.github.io/${s.repo}/`;
-    const a = document.createElement("a");
-    a.className = "card";
-    a.href = url;
-    a.dataset.search = `${s.name} ${s.desc} ${s.repo}`.toLowerCase();
-    a.innerHTML = `<div class="icon">${s.icon}</div><div><p class="name"></p><p class="desc"></p><p class="url"></p></div>`;
-    a.querySelector(".name").textContent = s.name;
-    a.querySelector(".desc").textContent = s.desc;
-    a.querySelector(".url").textContent = url.replace("https://", "");
-    grid.appendChild(a);
+  async function gh(method, body) {
+    const r = await fetch(API, {
+      method, cache: "no-store",
+      headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", ...(body ? { "Content-Type": "application/json" } : {}) },
+      body: body && JSON.stringify(body),
+    });
+    if (!r.ok) {
+      const e = new Error(
+        r.status === 401 ? "The GitHub token is invalid or expired — paste a new one." :
+        r.status === 404 ? `The token can't see the ${REPO} repo — give it access to that repo.` :
+        r.status === 403 ? "The token needs “Contents: Read and write” permission." :
+        r.status === 409 ? "Someone else changed the list at the same moment — try again." :
+        "GitHub error " + r.status);
+      e.status = r.status;
+      throw e;
+    }
+    return r.json();
+  }
+  // Read the latest list from GitHub, change it, write it back.
+  // Anything added or removed on this device before connecting is carried over too.
+  async function updateShared(change) {
+    const cur = await gh("GET");
+    let list = JSON.parse(b64dec(cur.content));
+    list = list.filter(s => !hidden.includes(s.url) || local.some(l => l.url === s.url));
+    for (const s of local) {
+      const i = list.findIndex(x => x.url === s.url);
+      if (i >= 0) list[i] = s; else list.push(s);
+    }
+    list = change(list);
+    const text = "[\n" + list.map(s => "  " + JSON.stringify(s)).join(",\n") + "\n]\n";
+    await gh("PUT", { message: "Update my websites list", content: b64enc(text), sha: cur.sha });
+    shared = list;
+    local = []; hidden = [];
+    saveLocal();
+    ls.set("hub.cache", shared);
   }
 
-  q.addEventListener("input", () => {
+  async function loadShared() {
+    try {
+      if (token) shared = JSON.parse(b64dec((await gh("GET")).content));
+      else shared = await (await fetch("sites.json", { cache: "no-cache" })).json();
+      ls.set("hub.cache", shared);
+    } catch (e) {
+      if (e.status === 401) { token = null; ls.del("hub.token"); }
+      try { shared = await (await fetch("sites.json", { cache: "no-cache" })).json(); } catch { /* offline: keep cached copy */ }
+    }
+    render();
+  }
+
+  /* ---------- list ---------- */
+  function render() {
+    grid.innerHTML = "";
+    for (const s of allSites()) {
+      const a = document.createElement("a");
+      a.className = "card";
+      a.href = s.url;
+      a.dataset.url = s.url;
+      a.dataset.search = `${s.name} ${s.desc || ""} ${s.url}`.toLowerCase();
+      a.innerHTML = `<div class="icon"></div><div><p class="name"></p><p class="desc"></p><p class="url"></p></div><button class="del" title="Remove" aria-label="Remove">✕</button>`;
+      a.querySelector(".icon").textContent = s.icon || "🌐";
+      a.querySelector(".name").textContent = s.name;
+      if (s.local) a.querySelector(".name").insertAdjacentHTML("beforeend", `<span class="badge" title="Connect GitHub to show it on all your devices">this device</span>`);
+      a.querySelector(".desc").textContent = s.desc || "";
+      a.querySelector(".url").textContent = s.url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+      grid.appendChild(a);
+    }
+    filter();
+  }
+  function filter() {
     const term = q.value.trim().toLowerCase();
     let shown = 0;
     for (const card of grid.children) {
@@ -96,8 +257,145 @@
       card.style.display = match ? "" : "none";
       if (match) shown++;
     }
+    empty.textContent = grid.children.length ? "No matches." : "No websites yet — tap “+ Add website”.";
     empty.style.display = shown ? "none" : "block";
+  }
+  q.addEventListener("input", filter);
+
+  grid.addEventListener("click", async e => {
+    if (!editMode) return;
+    e.preventDefault();
+    const card = e.target.closest(".card");
+    if (!card) return;
+    const site = allSites().find(s => s.url === card.dataset.url);
+    if (e.target.closest(".del")) removeSite(site);
+    else openDialog(site);
   });
+  $("editBtn").onclick = () => {
+    editMode = !editMode;
+    $("wrap").classList.toggle("editing", editMode);
+    $("editBtn").textContent = editMode ? "Done" : "Edit";
+    $("editBtn").classList.toggle("on", editMode);
+  };
+
+  async function removeSite(site) {
+    if (!confirm(`Remove “${site.name}” from this page? (The website itself is not deleted.)`)) return;
+    if (token) {
+      try { await updateShared(list => list.filter(s => s.url !== site.url)); }
+      catch (e) { return alert(e.message); }
+    } else if (site.local) {
+      local = local.filter(s => s.url !== site.url);
+    } else {
+      hidden.push(site.url);
+    }
+    saveLocal();
+    render();
+    toast("Removed");
+  }
+
+  /* ---------- add / edit dialog ---------- */
+  function normUrl(v) {
+    v = v.trim();
+    if (/^[\w.-]+$/.test(v) && !v.includes(".")) return `https://${OWNER}.github.io/${v}/`;
+    if (!/^https?:\/\//i.test(v)) v = "https://" + v;
+    const u = new URL(v);
+    if (!u.hostname.includes(".")) throw new Error();
+    return u.href;
+  }
+  function nameFrom(url) {
+    const u = new URL(url);
+    if (u.hostname.endsWith(".github.io")) {
+      const seg = u.pathname.split("/").filter(Boolean)[0];
+      if (seg) return seg.replace(/[-_]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+    }
+    return u.hostname.replace(/^www\./, "");
+  }
+
+  function renderSync() {
+    $("sync").innerHTML = token
+      ? `<span class="ok">✓ Saves to GitHub — shows on all your devices.</span> <button type="button" class="linkbtn" id="disc">Disconnect</button>`
+      : `<details><summary>Show on all my devices (one-time setup)</summary>
+          Without this, new websites appear only in this browser.
+          <ol>
+            <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
+            <li>Repository access → <b>Only select repositories</b> → <b>${REPO}</b></li>
+            <li>Permissions → Repository → <b>Contents: Read and write</b></li>
+            <li>Generate token, copy it, paste it here:</li>
+          </ol>
+          <label><input type="password" id="fToken" placeholder="github_pat_…" autocomplete="off"><small>Stays only in this browser.</small></label>
+        </details>`;
+    const d = $("disc");
+    if (d) d.onclick = () => { token = null; ls.del("hub.token"); renderSync(); toast("Disconnected from GitHub on this device"); };
+  }
+
+  function openDialog(site = null) {
+    editing = site;
+    $("form").reset();
+    $("fErr").textContent = "";
+    $("dlgTitle").textContent = site ? "Edit website" : "Add a website";
+    $("fSave").textContent = site ? "Save" : "Add";
+    if (site) {
+      $("fUrl").value = site.url;
+      $("fIcon").value = site.icon || "";
+      $("fName").value = site.name;
+      $("fDesc").value = site.desc || "";
+    }
+    renderSync();
+    dlg.showModal();
+  }
+  $("addBtn").onclick = () => openDialog();
+  $("fCancel").onclick = () => dlg.close();
+
+  $("form").onsubmit = async e => {
+    e.preventDefault();
+    const err = $("fErr");
+    err.textContent = "";
+    let url;
+    try { url = normUrl($("fUrl").value); } catch { err.textContent = "That doesn't look like a website link."; return; }
+    const site = { url, icon: $("fIcon").value.trim() || "🌐", name: $("fName").value.trim() || nameFrom(url), desc: $("fDesc").value.trim() };
+    const oldUrl = editing?.url;
+    if (allSites().some(s => s.url === url && s.url !== oldUrl)) { err.textContent = "That website is already on the page."; return; }
+
+    const pasted = $("fToken")?.value.trim();
+    if (pasted) token = pasted;
+
+    if (token) {
+      const btn = $("fSave");
+      btn.disabled = true;
+      btn.textContent = "Saving…";
+      try {
+        await updateShared(list => {
+          const i = list.findIndex(s => s.url === oldUrl);
+          if (i >= 0) list[i] = site; else list.push(site);
+          return list;
+        });
+        ls.set("hub.token", token);
+      } catch (ex) {
+        if (pasted || ex.status === 401) { token = null; ls.del("hub.token"); }
+        err.textContent = ex.message;
+        renderSync();
+        return;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = editing ? "Save" : "Add";
+      }
+      toast(editing ? "Saved — on all your devices" : `Added “${site.name}” — on all your devices`);
+    } else {
+      const li = local.findIndex(s => s.url === oldUrl);
+      if (li >= 0) local[li] = site;
+      else {
+        if (oldUrl) hidden.push(oldUrl);
+        local.push(site);
+      }
+      saveLocal();
+      toast(editing ? "Saved on this device" : `Added “${site.name}” on this device`);
+    }
+    dlg.close();
+    render();
+  };
+
+  render();
+  loadShared();
 </script>
 </body>
 </html>
