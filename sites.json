@@ -8,5 +8,7 @@
   { "url": "https://awe369.github.io/countdown/",           "icon": "⏳", "name": "Momentum",            "desc": "UPSC & UPPSC 2026 countdown" },
   { "url": "https://awe369.github.io/AIR1/",                "icon": "🏆", "name": "AIR1",                "desc": "Classroom & SRS" },
   { "url": "https://awe369.github.io/IAS-Sudhanshu/",       "icon": "📝", "name": "Live Exam Portal",    "desc": "Test program for exams" },
-  { "url": "https://awe369.github.io/gdrive-pdf-embed/",    "icon": "📄", "name": "Drive PDF Embed",     "desc": "Google Drive PDF embed code generator" }
+  { "url": "https://awe369.github.io/gdrive-pdf-embed/",    "icon": "📄", "name": "Drive PDF Embed",     "desc": "Google Drive PDF embed code generator" },
+  { "url": "https://awe369.github.io/upsc-mcq-practice/",   "icon": "🎯", "name": "UPSC MCQ Practice",   "desc": "Book-wise UPSC Prelims MCQ test series" },
+  { "url": "https://awe369.github.io/lumen-planner/",       "icon": "🗓️", "name": "Lumen",               "desc": "To-do, planner & time-blocking dashboard" }
 ]
