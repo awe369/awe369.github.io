@@ -2,6 +2,7 @@
   { "url": "https://awe369.github.io/study-desk/",          "icon": "📚", "name": "Study Desk",          "desc": "Daily study tracker — PDFs, YouTube, Word, webpages" },
   { "url": "https://awe369.github.io/anki-prompt-builder/", "icon": "🃏", "name": "Anki Prompt Builder", "desc": "Exam-ready Anki cards from any source" },
   { "url": "https://awe369.github.io/revise-srs/",          "icon": "🔁", "name": "Revise",              "desc": "Spaced repetition" },
+  { "url": "https://awe369.github.io/page-repeat/",         "icon": "📖", "name": "Page Repeat",         "desc": "Spaced repetition for PDF & book pages" },
   { "url": "https://awe369.github.io/voice-45/",            "icon": "🎙️", "name": "The 45",              "desc": "Voice training tracker" },
   { "url": "https://awe369.github.io/upsc-desk/",           "icon": "📰", "name": "The Daily Brief",     "desc": "UPSC & UPPSC current affairs" },
   { "url": "https://awe369.github.io/countdown/",           "icon": "⏳", "name": "Momentum",            "desc": "UPSC & UPPSC 2026 countdown" },
